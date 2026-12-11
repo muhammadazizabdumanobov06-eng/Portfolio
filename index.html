@@ -1,0 +1,996 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TechStore.uz — Telefon va Noutbuklar Do'koni</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Inter -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <!-- Font Awesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #f8fafc;
+        }
+        /* Maxsus skrollbar */
+        ::-webkit-scrollbar {
+            width: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #f1f5f9;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #cbd5e1;
+            border-radius: 10px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #94a3b8;
+        }
+        .card-hover {
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        .card-hover:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.08), 0 8px 10px -6px rgba(0, 0, 0, 0.04);
+        }
+    </style>
+</head>
+<body class="text-slate-800 antialiased flex flex-col min-h-screen">
+
+    <!-- Bildirishnoma (Toast Notification) -->
+    <div id="toast" class="fixed bottom-5 right-5 z-50 transform translate-y-20 opacity-0 transition-all duration-300 bg-slate-900 text-white px-5 py-3.5 rounded-xl shadow-2xl flex items-center gap-3">
+        <div class="w-6 h-6 rounded-full bg-emerald-500/20 text-emerald-400 flex items-center justify-center">
+            <i class="fa-solid fa-check text-xs"></i>
+        </div>
+        <span id="toast-message" class="text-sm font-medium">Mahsulot savatga qo'shildi!</span>
+    </div>
+
+    <!-- Yuqori Navigatsiya Paneli (Header) -->
+    <header class="sticky top-0 z-40 bg-white/90 backdrop-blur-md border-b border-slate-200/80">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex items-center justify-between h-20 gap-4">
+                
+                <!-- Logotip -->
+                <a href="#" onclick="resetFilters()" class="flex items-center gap-2.5 shrink-0 group">
+                    <div class="w-10 h-10 rounded-xl bg-gradient-to-tr from-blue-600 to-indigo-600 flex items-center justify-center text-white shadow-lg shadow-blue-500/30 group-hover:scale-105 transition-transform">
+                        <i class="fa-solid fa-microchip text-lg"></i>
+                    </div>
+                    <div>
+                        <span class="text-xl font-extrabold tracking-tight text-slate-900">Tech<span class="text-blue-600">Store</span></span>
+                        <span class="block text-[10px] font-medium text-slate-400 -mt-1">GADGETS & LAPTOPS</span>
+                    </div>
+                </a>
+
+                <!-- Qidiruv maydoni (Desktop) -->
+                <div class="hidden md:flex flex-1 max-w-lg mx-6">
+                    <div class="relative w-full">
+                        <input type="text" id="search-input" placeholder="Smartfon, noutbuk yoki aksessuar qidirish..." 
+                            class="w-full pl-11 pr-4 py-2.5 bg-slate-100 border border-transparent focus:bg-white focus:border-blue-500 focus:ring-4 focus:ring-blue-500/10 rounded-xl text-sm transition-all outline-none">
+                        <i class="fa-solid fa-magnifying-glass absolute left-4 top-1/2 -translate-y-1/2 text-slate-400 text-sm"></i>
+                    </div>
+                </div>
+
+                <!-- O'ng tomon: Bog'lanish va Savat tugmasi -->
+                <div class="flex items-center gap-3 sm:gap-5">
+                    <div class="hidden lg:flex flex-col text-right">
+                        <span class="text-xs text-slate-400">Qo'llab-quvvatlash</span>
+                        <a href="tel:+998901234567" class="text-sm font-bold text-slate-800 hover:text-blue-600 transition-colors">+998 (90) 123-45-67</a>
+                    </div>
+
+                    <button onclick="toggleCart()" class="relative flex items-center gap-2.5 bg-slate-900 hover:bg-blue-600 text-white px-4 py-2.5 rounded-xl font-medium text-sm transition-all shadow-md hover:shadow-blue-500/25 active:scale-95">
+                        <i class="fa-solid fa-bag-shopping text-base"></i>
+                        <span class="hidden sm:inline">Savat</span>
+                        <span id="cart-badge" class="bg-blue-500 text-white text-xs font-bold px-2 py-0.5 rounded-full transition-transform">0</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Mobil qidiruv maydoni -->
+            <div class="pb-3 md:hidden">
+                <div class="relative w-full">
+                    <input type="text" id="mobile-search-input" placeholder="Mahsulot nomini yozing..." 
+                        class="w-full pl-10 pr-4 py-2 bg-slate-100 border border-transparent focus:bg-white focus:border-blue-500 rounded-xl text-sm outline-none">
+                    <i class="fa-solid fa-magnifying-glass absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 text-sm"></i>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Asosiy Kontent -->
+    <main class="flex-grow max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 w-full">
+        
+        <!-- Reklama Banneri (Hero) -->
+        <div class="relative rounded-3xl bg-gradient-to-r from-slate-900 via-blue-950 to-indigo-950 text-white p-6 sm:p-10 mb-10 overflow-hidden shadow-xl">
+            <div class="relative z-10 max-w-2xl">
+                <span class="inline-block px-3 py-1 rounded-full bg-blue-500/20 border border-blue-400/30 text-blue-300 text-xs font-semibold tracking-wide uppercase mb-4">
+                    Yangi kolleksiya 2026
+                </span>
+                <h1 class="text-2xl sm:text-4xl lg:text-5xl font-extrabold tracking-tight leading-tight mb-4">
+                    Eng so'nggi flagman smartfon va kuchli noutbuklar
+                </h1>
+                <p class="text-slate-300 text-sm sm:text-base mb-6 leading-relaxed">
+                    Rasmiy kafolat, tezkor yetkazib berish va eng hamyonbop narxlar faqat TechStore do'konida. Hoziroq tanlang!
+                </p>
+                <div class="flex flex-wrap gap-3">
+                    <button onclick="filterCategory('Telefonlar')" class="bg-blue-600 hover:bg-blue-500 text-white px-6 py-3 rounded-xl font-semibold text-sm transition-all shadow-lg shadow-blue-600/30">
+                        Smartfonlarni ko'rish
+                    </button>
+                    <button onclick="filterCategory('Noutbuklar')" class="bg-white/10 hover:bg-white/20 backdrop-blur-sm text-white px-6 py-3 rounded-xl font-semibold text-sm transition-all">
+                        Noutbuklarga o'tish
+                    </button>
+                </div>
+            </div>
+            <!-- Dekorativ doiralar -->
+            <div class="absolute -right-10 -bottom-20 w-72 h-72 bg-blue-600/20 rounded-full blur-3xl pointer-events-none"></div>
+            <div class="absolute right-10 top-6 hidden lg:flex items-center justify-center w-64 h-64 bg-white/5 rounded-3xl border border-white/10 backdrop-blur-sm rotate-6 pointer-events-none">
+                <i class="fa-solid fa-laptop-code text-8xl text-blue-400/80"></i>
+            </div>
+        </div>
+
+        <!-- Kategoriyalar va Saralash Paneli -->
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-8">
+            <!-- Kategoriya tugmalari -->
+            <div class="flex items-center gap-2 overflow-x-auto pb-2 sm:pb-0 no-scrollbar" id="category-filters">
+                <button onclick="filterCategory('Barchasi')" data-cat="Barchasi" class="cat-btn active px-5 py-2.5 rounded-xl text-sm font-semibold transition-all bg-blue-600 text-white shadow-md shadow-blue-600/20 shrink-0">
+                    Barchasi
+                </button>
+                <button onclick="filterCategory('Telefonlar')" data-cat="Telefonlar" class="cat-btn px-5 py-2.5 rounded-xl text-sm font-semibold transition-all bg-white text-slate-600 hover:bg-slate-100 border border-slate-200 shrink-0">
+                    <i class="fa-solid fa-mobile-screen-button mr-1.5"></i> Telefonlar
+                </button>
+                <button onclick="filterCategory('Noutbuklar')" data-cat="Noutbuklar" class="cat-btn px-5 py-2.5 rounded-xl text-sm font-semibold transition-all bg-white text-slate-600 hover:bg-slate-100 border border-slate-200 shrink-0">
+                    <i class="fa-solid fa-laptop mr-1.5"></i> Noutbuklar
+                </button>
+                <button onclick="filterCategory('Planshetlar')" data-cat="Planshetlar" class="cat-btn px-5 py-2.5 rounded-xl text-sm font-semibold transition-all bg-white text-slate-600 hover:bg-slate-100 border border-slate-200 shrink-0">
+                    <i class="fa-solid fa-tablet-screen-button mr-1.5"></i> Planshetlar
+                </button>
+                <button onclick="filterCategory('Aksessuarlar')" data-cat="Aksessuarlar" class="cat-btn px-5 py-2.5 rounded-xl text-sm font-semibold transition-all bg-white text-slate-600 hover:bg-slate-100 border border-slate-200 shrink-0">
+                    <i class="fa-solid fa-headphones mr-1.5"></i> Aksessuarlar
+                </button>
+            </div>
+
+            <!-- Narx bo'yicha saralash -->
+            <div class="flex items-center gap-2 self-end sm:self-auto">
+                <label for="sort-select" class="text-xs font-medium text-slate-500">Saralash:</label>
+                <select id="sort-select" onchange="applyFilters()" class="bg-white border border-slate-200 text-slate-700 text-sm rounded-xl px-3.5 py-2 outline-none focus:border-blue-500 cursor-pointer">
+                    <option value="default">Ommabop</option>
+                    <option value="price-asc">Arzonroqdan qimmatga</option>
+                    <option value="price-desc">Qimmatroqdan arzonga</option>
+                </select>
+            </div>
+        </div>
+
+        <!-- Mahsulotlar soni haqida ma'lumot -->
+        <div class="mb-6 flex items-center justify-between">
+            <h2 id="section-title" class="text-xl font-bold text-slate-800">Barcha mahsulotlar</h2>
+            <span id="product-count" class="text-sm text-slate-500 font-medium">16 ta mahsulot</span>
+        </div>
+
+        <!-- Mahsulotlar Setkasi (Product Grid) -->
+        <div id="products-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
+            <!-- Mahsulot kartochkalari JavaScript orqali yuklanadi -->
+        </div>
+
+        <!-- Hech narsa topilmaganda -->
+        <div id="empty-state" class="hidden text-center py-16 bg-white rounded-3xl border border-slate-200/70">
+            <div class="w-16 h-16 bg-slate-100 text-slate-400 rounded-full flex items-center justify-center mx-auto mb-4 text-2xl">
+                <i class="fa-solid fa-box-open"></i>
+            </div>
+            <h3 class="text-lg font-bold text-slate-800 mb-1">Hech qanday mahsulot topilmadi</h3>
+            <p class="text-sm text-slate-500 mb-5">Boshqa kalit so'z bilan qidirib ko'ring yoki filtrlarni tozalang.</p>
+            <button onclick="resetFilters()" class="px-5 py-2.5 bg-blue-600 text-white text-sm font-semibold rounded-xl hover:bg-blue-700 transition-colors">
+                Barchasini ko'rsatish
+            </button>
+        </div>
+    </main>
+
+    <!-- Footer (Pastki qism) -->
+    <footer class="bg-white border-t border-slate-200 mt-16">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 flex flex-col sm:flex-row items-center justify-between gap-4">
+            <div class="flex items-center gap-2">
+                <div class="w-8 h-8 rounded-lg bg-blue-600 flex items-center justify-center text-white text-sm">
+                    <i class="fa-solid fa-microchip"></i>
+                </div>
+                <span class="font-bold text-slate-800">TechStore.uz</span>
+            </div>
+            <p class="text-sm text-slate-500 text-center">
+                &copy; 2026 TechStore. Barcha huquqlar himoyalangan. Mahalliy kompyuterda ishlovchi demo versiya.
+            </p>
+            <div class="flex items-center gap-4 text-slate-400">
+                <a href="#" class="hover:text-blue-600 transition-colors"><i class="fa-brands fa-telegram text-xl"></i></a>
+                <a href="#" class="hover:text-pink-600 transition-colors"><i class="fa-brands fa-instagram text-xl"></i></a>
+                <a href="#" class="hover:text-blue-800 transition-colors"><i class="fa-brands fa-facebook text-xl"></i></a>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Mahsulot haqida batafsil ma'lumot oynasi (Quick View Modal) -->
+    <div id="quick-view-modal" class="fixed inset-0 z-50 hidden flex items-center justify-center p-4">
+        <div onclick="closeQuickView()" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm transition-opacity"></div>
+        <div id="quick-view-content" class="relative bg-white rounded-3xl max-w-2xl w-full overflow-hidden shadow-2xl z-10 transform transition-all">
+            <!-- Batafsil ma'lumot JS orqali yuklanadi -->
+        </div>
+    </div>
+
+    <!-- Yon tomondan ochiluvchi Savat Modali (Slide-over Cart) -->
+    <div id="cart-modal" class="fixed inset-0 z-50 hidden">
+        <!-- Qoraytirilgan fon -->
+        <div onclick="toggleCart()" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm transition-opacity"></div>
+        
+        <!-- Savat paneli -->
+        <div class="fixed inset-y-0 right-0 max-w-md w-full bg-white shadow-2xl flex flex-col z-10 transform transition-transform duration-300">
+            
+            <!-- Savat sarlavhasi -->
+            <div class="px-6 py-5 border-b border-slate-200 flex items-center justify-between">
+                <div class="flex items-center gap-2.5">
+                    <i class="fa-solid fa-cart-shopping text-blue-600 text-lg"></i>
+                    <h2 class="text-lg font-bold text-slate-900">Xarid savatingiz</h2>
+                </div>
+                <button onclick="toggleCart()" class="w-9 h-9 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-600 flex items-center justify-center transition-colors">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+
+            <!-- Savat tarkibi (Scrollable) -->
+            <div id="cart-items-container" class="flex-1 overflow-y-auto p-6 space-y-4">
+                <!-- Savat elementlari JS orqali chiqariladi -->
+            </div>
+
+            <!-- Savat pastki qismi: Jami summa va Buyurtma formasi -->
+            <div id="cart-footer" class="border-t border-slate-200 p-6 bg-slate-50">
+                <div class="flex items-center justify-between mb-4">
+                    <span class="text-sm font-medium text-slate-500">Jami to'lov summasi:</span>
+                    <span id="cart-total" class="text-xl font-extrabold text-slate-900">0 so'm</span>
+                </div>
+
+                <!-- Tezkor buyurtma berish formasi -->
+                <form id="checkout-form" onsubmit="submitOrder(event)" class="space-y-3">
+                    <div>
+                        <input type="text" id="customer-name" required placeholder="Ismingizni kiriting" 
+                            class="w-full px-4 py-2.5 bg-white border border-slate-300 rounded-xl text-sm focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20 outline-none">
+                    </div>
+                    <div>
+                        <input type="tel" id="customer-phone" required placeholder="+998 (__) ___-__-__" 
+                            class="w-full px-4 py-2.5 bg-white border border-slate-300 rounded-xl text-sm focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20 outline-none">
+                    </div>
+                    <button type="submit" class="w-full py-3.5 bg-blue-600 hover:bg-blue-700 text-white font-bold rounded-xl text-sm shadow-lg shadow-blue-600/30 transition-all active:scale-[0.98] flex items-center justify-center gap-2">
+                        <span>Buyurtmani rasmiylashtirish</span>
+                        <i class="fa-solid fa-arrow-right"></i>
+                    </button>
+                </form>
+            </div>
+
+            <!-- Buyurtma muvaffaqiyatli yakunlanganda ko'rinadigan oyna -->
+            <div id="order-success" class="hidden flex-1 flex flex-col items-center justify-center p-8 text-center">
+                <div class="w-20 h-20 rounded-full bg-emerald-100 text-emerald-600 flex items-center justify-center text-4xl mb-5 animate-bounce">
+                    <i class="fa-solid fa-circle-check"></i>
+                </div>
+                <h3 class="text-2xl font-extrabold text-slate-900 mb-2">Buyurtmangiz qabul qilindi!</h3>
+                <p id="order-details-text" class="text-sm text-slate-600 mb-6 leading-relaxed">
+                    Tez orada operatorimiz siz bilan bog'lanadi va yetkazib berish tafsilotlarini aniqlashtiradi.
+                </p>
+                <button onclick="closeOrderSuccess()" class="px-6 py-3 bg-slate-900 hover:bg-slate-800 text-white font-semibold rounded-xl text-sm transition-colors">
+                    Xaridni davom ettirish
+                </button>
+            </div>
+
+        </div>
+    </div>
+
+    <!-- JavaScript Mantiqiy Qismi -->
+    <script>
+        // 1. Mahsulotlar bazasi (Realistik o'zbek narxlari, aniq modellar va haqiqiy rasmlar bilan)
+        const products = [
+            {
+                id: 1,
+                name: "iPhone 16 Pro Max",
+                category: "Telefonlar",
+                price: 17850000,
+                specs: "256GB • White Titanium • A18 Pro",
+                fullSpecs: {
+                    "Ekran": "6.9\" Super Retina XDR OLED, 120Hz ProMotion",
+                    "Protsessor": "Apple A18 Pro (3 nm)",
+                    "Xotira": "8GB RAM / 256GB NVMe",
+                    "Kamera": "48MP Asosiy + 48MP Ultra-keng + 12MP 5x Tetraprism",
+                    "Batareya": "4685 mAh, MagSafe 25W tezkor quvvatlash"
+                },
+                badge: "Xit savdo",
+                badgeColor: "bg-amber-500",
+                icon: "fa-mobile-screen-button",
+                gradient: "from-slate-800 to-slate-900",
+                image: "https://commons.wikimedia.org/wiki/Special:FilePath/IPhone_16_Pro_Max_White_256g.jpg?width=800",
+                fallbackImage: "https://images.unsplash.com/photo-1695048133142-1a20484d2569?auto=format&fit=crop&w=800&q=80"
+            },
+            {
+                id: 2,
+                name: "Samsung Galaxy S24 Ultra",
+                category: "Telefonlar",
+                price: 14900000,
+                specs: "12/512GB • Titanium Gray • S-Pen",
+                fullSpecs: {
+                    "Ekran": "6.8\" Dynamic LTPO AMOLED 2X, 120Hz, 2600 nit",
+                    "Protsessor": "Qualcomm Snapdragon 8 Gen 3 for Galaxy",
+                    "Xotira": "12GB RAM / 512GB UFS 4.0",
+                    "Kamera": "200MP Asosiy + 50MP 5x Periscope + 10MP 3x + 12MP",
+                    "Batareya": "5000 mAh, 45W tezkor zaryadlash, S-Pen"
+                },
+                badge: "Chegirma",
+                badgeColor: "bg-rose-500",
+                icon: "fa-mobile-screen",
+                gradient: "from-indigo-900 to-slate-900",
+                image: "https://cdn.asaxiy.uz/asaxiy-content/product/items/desktop/62d94224a0f18a97b59b31db8318cdd92026022420021422774gCzSYcGAhE.jpg.webp",
+                fallbackImage: "https://placehold.co/600x450/312e81/ffffff?text=Galaxy+S24+Ultra"
+            },
+            {
+                id: 3,
+                name: "iPhone 15",
+                category: "Telefonlar",
+                price: 10850000,
+                specs: "128GB • Pink • Dynamic Island",
+                fullSpecs: {
+                    "Ekran": "6.1\" Super Retina XDR OLED, 2000 nit",
+                    "Protsessor": "Apple A16 Bionic (4 nm)",
+                    "Xotira": "6GB RAM / 128GB",
+                    "Kamera": "48MP Asosiy + 12MP Ultra-keng, 4K Dolby Vision",
+                    "Batareya": "3349 mAh, USB-C port"
+                },
+                badge: "Ommabop",
+                badgeColor: "bg-pink-500",
+                icon: "fa-mobile-screen-button",
+                gradient: "from-pink-900 to-slate-900",
+                image: "https://commons.wikimedia.org/wiki/Special:FilePath/IPhone_15_pink.jpg?width=800",
+                fallbackImage: "https://images.unsplash.com/photo-1696446701796-da61225697cc?auto=format&fit=crop&w=800&q=80"
+            },
+            {
+                id: 2,
+                name: "Samsung Galaxy S24 Ultra",
+                category: "Telefonlar",
+                price: 14900000,
+                specs: "12/512GB • Titanium Gray • S-Pen",
+                fullSpecs: [
+                    "Displey: 6.8 dyuym Dynamic AMOLED 2X, 120Hz, 2600 nit",
+                    "Protsessor: Qualcomm Snapdragon 8 Gen 3 for Galaxy",
+                    "Kamera: 200 MP asosiy + 50 MP periskop + 12 MP",
+                    "Qo'shimcha: O'rnatilgan S-Pen stilus va Galaxy AI",
+                    "Himoya: IP68 suv va changdan himoya, Titan korpus"
+                ],
+                badge: "Chegirma",
+                badgeColor: "bg-rose-500",
+                icon: "fa-mobile-screen",
+                gradient: "from-indigo-900 to-slate-900",
+                image: "https://images.unsplash.com/photo-1610945415295-d9bbf067e59c?auto=format&fit=crop&w=800&q=80"
+            },
+            {
+                id: 3,
+                name: "MacBook Pro 14 M3 Pro",
+                category: "Noutbuklar",
+                price: 24500000,
+                specs: "18GB RAM • 512GB SSD • Space Black",
+                fullSpecs: [
+                    "Ekran: 14.2 dyuym Liquid Retina XDR, ProMotion 120Hz",
+                    "Chip: Apple M3 Pro (11 yadroli CPU, 14 yadroli GPU)",
+                    "Xotira: 18GB birlashtirilgan tezkor xotira, 512GB SSD",
+                    "Avtonomlik: 18 soatgacha uzluksiz ishlash",
+                    "Portlar: 3x Thunderbolt 4, HDMI, SDXC, MagSafe 3"
+                ],
+                badge: "Yangi",
+                badgeColor: "bg-blue-600",
+                icon: "fa-laptop",
+                gradient: "from-zinc-800 to-neutral-900",
+                image: "https://images.unsplash.com/photo-1517336714731-489689fd1ca8?auto=format&fit=crop&w=800&q=80"
+            },
+            {
+                id: 4,
+                name: "ASUS ROG Strix G16",
+                category: "Noutbuklar",
+                price: 18600000,
+                specs: "Core i7-13650HX • RTX 4060 8GB • 165Hz",
+                fullSpecs: [
+                    "Ekran: 16 dyuym FHD+ IPS, 165Hz, 100% sRGB",
+                    "Protsessor: Intel Core i7-13650HX (14 yadro, 4.9 GHz gacha)",
+                    "Videokarta: NVIDIA GeForce RTX 4060 8GB GDDR6 (140W)",
+                    "Xotira: 16GB DDR5-4800MHz, 1TB PCIe 4.0 NVMe SSD",
+                    "Sovutish: Tri-Fan texnologiyasi va suyuq metall"
+                ],
+                badge: "Gaming",
+                badgeColor: "bg-purple-600",
+                icon: "fa-gamepad",
+                gradient: "from-purple-950 to-slate-900",
+                image: "https://images.unsplash.com/photo-1603302576837-37561b2e2302?auto=format&fit=crop&w=800&q=80"
+            },
+            {
+                id: 5,
+                name: "Xiaomi 14 Ultra",
+                category: "Telefonlar",
+                price: 12300000,
+                specs: "16/512GB • Leica Kamera • 90W HyperCharge",
+                fullSpecs: [
+                    "Displey: 6.73 dyuym LTPO AMOLED, 120Hz, 3000 nit",
+                    "Kamera tizimi: 4 ta 50 MP Leica Summilux linzalari",
+                    "Protsessor: Snapdragon 8 Gen 3, 16GB LPDDR5X RAM",
+                    "Batareya: 5000 mAs, 90W simli va 80W simsiz quvvatlash",
+                    "Dizayn: Yuqori mustahkamlikdagi vegan-charm orqa panel"
+                ],
+                badge: "Kamerafon",
+                badgeColor: "bg-emerald-600",
+                icon: "fa-camera",
+                gradient: "from-neutral-800 to-stone-900",
+                image: "https://images.unsplash.com/photo-1598327105666-5b89351aff97?auto=format&fit=crop&w=800&q=80"
+            },
+            {
+                id: 6,
+                name: "Lenovo ThinkPad X1 Carbon",
+                category: "Noutbuklar",
+                price: 19500000,
+                specs: "Core Ultra 7 • 32GB RAM • 1TB SSD • 1.09 kg",
+                fullSpecs: [
+                    "Ekran: 14 dyuym 2.8K OLED, ko'zni himoyalovchi qoplama",
+                    "Protsessor: Intel Core Ultra 7 155H (AI Boost NPU)",
+                    "Xotira: 32GB LPDDR5x, 1TB PCIe Gen4 Performance SSD",
+                    "Og'irligi: Atigi 1.09 kg (karbon tolali korpus)",
+                    "Xavfsizlik: Barmoq izi skaneri va IR kamera"
+                ],
+                badge: "Biznes",
+                badgeColor: "bg-slate-700",
+                icon: "fa-briefcase",
+                gradient: "from-slate-900 to-zinc-800",
+                image: "https://images.unsplash.com/photo-1588872657578-7efd1f1555ed?auto=format&fit=crop&w=800&q=80"
+            },
+            {
+                id: 7,
+                name: "iPad Pro 13 M4 (2024)",
+                category: "Planshetlar",
+                price: 16400000,
+                specs: "256GB • Ultra Retina XDR OLED • 5.1 mm",
+                fullSpecs: [
+                    "Displey: 13 dyuym Tandem OLED Ultra Retina XDR",
+                    "Chip: Apple M4 (eng yangi avlod protsessori)",
+                    "Qalinligi: Atigi 5.1 mm — Apple tarixidagi eng yupqa qurilma",
+                    "Moslik: Apple Pencil Pro va Magic Keyboard qo'llab-quvvatlovi",
+                    "Kamera: 12 MP keng burchakli kamera va LiDAR skaneri"
+                ],
+                badge: "Top",
+                badgeColor: "bg-indigo-600",
+                icon: "fa-tablet-screen-button",
+                gradient: "from-slate-800 to-indigo-950",
+                image: "https://images.unsplash.com/photo-1544244015-0df4b3ffc6b0?auto=format&fit=crop&w=800&q=80"
+            },
+            {
+                id: 8,
+                name: "iPhone 15",
+                category: "Telefonlar",
+                price: 10200000,
+                specs: "128GB • Dynamic Island • USB-C",
+                fullSpecs: [
+                    "Displey: 6.1 dyuym Super Retina XDR, Dynamic Island",
+                    "Protsessor: Apple A16 Bionic",
+                    "Kamera: 48 MP asosiy kamera + 2x optik zum",
+                    "Ulagich: Universal USB-C porti",
+                    "Korpus: Rangli singdirilgan mat shisha va alyuminiy"
+                ],
+                badge: "Hamyonbop",
+                badgeColor: "bg-teal-600",
+                icon: "fa-mobile-screen-button",
+                gradient: "from-sky-900 to-slate-900",
+                image: "https://cdn.asaxiy.uz/asaxiy-content/product/items/desktop/c4ca4238a0b923820dcc509a6f75849b2025102418251099049PGP4nPn7N1.jpg.webp"
+            },
+            {
+                id: 9,
+                name: "MacBook Air 15 M3",
+                category: "Noutbuklar",
+                price: 17900000,
+                specs: "16GB RAM • 512GB SSD • Midnight",
+                fullSpecs: [
+                    "Ekran: 15.3 dyuym Liquid Retina, 1 milliard rang",
+                    "Chip: Apple M3 (8 yadroli CPU, 10 yadroli GPU)",
+                    "Sovutish: Shovqinsiz ventilyatorsiz dizayn",
+                    "Audio: 6 dinamikli fazoviy tovush tizimi",
+                    "Batareya: 18 soatgacha ishlash vaqti"
+                ],
+                badge: "",
+                badgeColor: "",
+                icon: "fa-laptop",
+                gradient: "from-slate-800 to-blue-950",
+                image: "https://images.unsplash.com/photo-1611186871348-b1ce696e52c9?auto=format&fit=crop&w=800&q=80"
+            },
+            {
+                id: 10,
+                name: "Samsung Galaxy Tab S9 Ultra",
+                category: "Planshetlar",
+                price: 13800000,
+                specs: "12/256GB • 14.6\" AMOLED • S-Pen to'plamda",
+                fullSpecs: [
+                    "Displey: 14.6 dyuym Dynamic AMOLED 2X, 120Hz",
+                    "Protsessor: Snapdragon 8 Gen 2 for Galaxy",
+                    "Himoya: IP68 suv va changdan himoyalangan planshet va S-Pen",
+                    "Batareya: 11200 mAs, 45W tezkor quvvatlash",
+                    "To'plamda: S-Pen stilusi qutining ichida mavjud"
+                ],
+                badge: "Chegirma",
+                badgeColor: "bg-rose-500",
+                icon: "fa-tablet-screen-button",
+                gradient: "from-zinc-900 to-slate-800",
+                image: "https://images.unsplash.com/photo-1589739900243-4b52cd9b104e?auto=format&fit=crop&w=800&q=80"
+            },
+            {
+                id: 11,
+                name: "Samsung Galaxy Tab S9 Ultra",
+                category: "Planshetlar",
+                price: 13800000,
+                specs: "14.6\" AMOLED • 12/512GB • S-Pen",
+                fullSpecs: {
+                    "Ekran": "14.6\" Dynamic AMOLED 2X, 120Hz, HDR10+",
+                    "Protsessor": "Snapdragon 8 Gen 2 for Galaxy",
+                    "Xotira": "12GB RAM / 512GB + microSD",
+                    "Himoya": "IP68 suv va changdan himoya (S-Pen bilan)",
+                    "Batareya": "11200 mAh, 45W zaryadlash"
+                },
+                badge: "Flagman",
+                badgeColor: "bg-indigo-600",
+                icon: "fa-tablet-screen-button",
+                gradient: "from-indigo-950 to-slate-900",
+                image: "https://commons.wikimedia.org/wiki/Special:FilePath/Samsung_Galaxy_Tab_S9.png?width=800",
+                fallbackImage: "https://images.unsplash.com/photo-1585790050230-5dd28404ccb9?auto=format&fit=crop&w=800&q=80"
+            },
+            {
+                id: 12,
+                name: "Dell XPS 13 Plus (9340)",
+                category: "Noutbuklar",
+                price: 18200000,
+                specs: "Core Ultra 7 • 16GB • 512GB • InfinityEdge",
+                fullSpecs: [
+                    "Ekran: 13.4 dyuym 3K OLED sensorli ekran",
+                    "Dizayn: Ko'rinmas sensorli touchpad va sensorli funksional qator",
+                    "Protsessor: Intel Core Ultra 7 155H",
+                    "Korpus: CNC ishlov berilgan alyuminiy va Gorilla Glass 3",
+                    "Og'irligi: 1.17 kg"
+                ],
+                badge: "",
+                badgeColor: "",
+                icon: "fa-laptop",
+                gradient: "from-neutral-900 to-slate-800",
+                image: "https://images.unsplash.com/photo-1593642632823-8f785ba67e45?auto=format&fit=crop&w=800&q=80"
+            },
+            {
+                id: 13,
+                name: "Apple AirPods Pro 2 (USB-C)",
+                category: "Aksessuarlar",
+                price: 3150000,
+                specs: "H2 Chip • Faol shovqinni bosish • MagSafe",
+                fullSpecs: [
+                    "Chip: Apple H2 quloqchin chipi va U1 quti chipi",
+                    "Shovqinni bosish: Oldingi avlodga nisbatan 2x kuchliroq ANC",
+                    "Himoya: IP54 chang, ter va suv tomchilaridan himoya",
+                    "Batareya: 6 soatgacha (quti bilan 30 soatgacha)",
+                    "Quvvatlash: USB-C, MagSafe va Apple Watch zaryadlovchisi"
+                ],
+                badge: "Ommabop",
+                badgeColor: "bg-blue-500",
+                icon: "fa-headphones",
+                gradient: "from-sky-900 to-slate-900",
+                image: "https://images.unsplash.com/photo-1600294037681-c80b4cb5b434?auto=format&fit=crop&w=800&q=80"
+            },
+            {
+                id: 14,
+                name: "Sony WH-1000XM5",
+                category: "Aksessuarlar",
+                price: 4250000,
+                specs: "Simsiz • 30 soat batareya • Hi-Res Audio",
+                fullSpecs: [
+                    "Shovqinni bosish: 8 ta mikrofon va 2 ta protsessorli tizim",
+                    "Ovoz sifati: LDAC va DSEE Extreme texnologiyasi",
+                    "Batareya: 30 soatgacha (3 daqiqa quvvatlash = 3 soat musiqa)",
+                    "Qulaylik: Yengil (250 g) va yumshoq charm yostiqchalar",
+                    "Ulanish: Bir vaqtning o'zida 2 ta qurilmaga ulanish (Multipoint)"
+                ],
+                badge: "Pro Audio",
+                badgeColor: "bg-amber-600",
+                icon: "fa-headphones",
+                gradient: "from-stone-900 to-zinc-800",
+                image: "https://images.unsplash.com/photo-1505740420928-5e560c06d30e?auto=format&fit=crop&w=800&q=80"
+            },
+            {
+                id: 15,
+                name: "Apple Watch Series 10 (46mm)",
+                category: "Aksessuarlar",
+                price: 5450000,
+                specs: "Jet Black • Keng OLED ekran • Tez zaryad",
+                fullSpecs: [
+                    "Ekran: Keng burchakli LTPO3 OLED, 2000 nit yorqinlik",
+                    "Korpus: Yupqa 9.7 mm alyuminiy korpus",
+                    "Salomatlik: EKG, yurak urishi, uyqu apnoesini aniqlash",
+                    "Suvga chidamlilik: 50 metrgacha suzish uchun mos (WR50)",
+                    "Quvvatlash: 30 daqiqada 0% dan 80% gacha zaryadlanadi"
+                ],
+                badge: "Yangi",
+                badgeColor: "bg-blue-600",
+                icon: "fa-clock",
+                gradient: "from-slate-900 to-neutral-900",
+                image: "https://images.unsplash.com/photo-1546868871-7041f2a55e12?auto=format&fit=crop&w=800&q=80"
+            },
+            {
+                id: 16,
+                name: "Logitech MX Master 3S",
+                category: "Aksessuarlar",
+                price: 1350000,
+                specs: "8000 DPI • MagSpeed g'ildirak • Quiet Clicks",
+                fullSpecs: [
+                    "Sensor: 8000 DPI Darkfield (hatto shisha ustida ham ishlaydi)",
+                    "Tugmalar: 90% jimroq bosiluvchi tugmalar",
+                    "Skroll: Sekundiga 1000 qatorni aylantiruvchi MagSpeed g'ildiragi",
+                    "Ulanish: Bluetooth Low Energy yoki Logi Bolt USB",
+                    "Batareya: To'liq quvvat bilan 70 kungacha ishlaydi"
+                ],
+                badge: "",
+                badgeColor: "",
+                icon: "fa-computer-mouse",
+                gradient: "from-slate-800 to-gray-900",
+                image: "https://images.unsplash.com/photo-1527864550417-7fd91fc51a46?auto=format&fit=crop&w=800&q=80"
+            }
+        ];
+
+        // Holat o'zgaruvchilari (State)
+        let currentCategory = 'Barchasi';
+        let searchQuery = '';
+        let cart = JSON.parse(localStorage.getItem('techstore_cart')) || [];
+
+        // Narxni chiroyli o'zbek formatiga o'tkazish (masalan: 17 850 000 so'm)
+        function formatPrice(price) {
+            return price.toString().replace(/\B(?=(\d{3})+(?!\d))/g, " ") + " so'm";
+        }
+
+        // Mahsulotlarni ekranga chizish
+        function renderProducts(items) {
+            const grid = document.getElementById('products-grid');
+            const emptyState = document.getElementById('empty-state');
+            const countLabel = document.getElementById('product-count');
+
+            countLabel.textContent = `${items.length} ta mahsulot`;
+
+            if (items.length === 0) {
+                grid.innerHTML = '';
+                emptyState.classList.remove('hidden');
+                return;
+            }
+
+            emptyState.classList.add('hidden');
+            grid.innerHTML = items.map(product => `
+                <div class="bg-white rounded-2xl border border-slate-200/80 overflow-hidden flex flex-col card-hover group">
+                    <!-- Mahsulot rasmi qismi (bosilganda batafsil ma'lumot ochiladi) -->
+                    <div onclick="openQuickView(${product.id})" class="relative h-56 bg-gradient-to-br ${product.gradient} overflow-hidden flex items-center justify-center cursor-pointer">
+                        <img src="${product.image}" alt="${product.name}" loading="lazy"
+                            onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';"
+                            class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500">
+                        
+                        <!-- Agar rasm yuklanmasa zaxira ikona -->
+                        <div class="hidden w-full h-full items-center justify-center text-white/80 text-5xl">
+                            <i class="fa-solid ${product.icon}"></i>
+                        </div>
+
+                        <!-- Ustki qoraytirilgan qatlam va "Batafsil" belgisi -->
+                        <div class="absolute inset-0 bg-black/0 group-hover:bg-black/20 transition-colors flex items-center justify-center">
+                            <span class="opacity-0 group-hover:opacity-100 transition-opacity bg-white/95 text-slate-900 text-xs font-bold px-3.5 py-2 rounded-xl shadow-lg flex items-center gap-1.5">
+                                <i class="fa-regular fa-eye text-blue-600"></i> Batafsil ko'rish
+                            </span>
+                        </div>
+
+                        ${product.badge ? `
+                            <span class="absolute top-3 left-3 ${product.badgeColor} text-white text-[11px] font-bold px-2.5 py-1 rounded-lg shadow-md">
+                                ${product.badge}
+                            </span>
+                        ` : ''}
+
+                        <span class="absolute bottom-3 right-3 bg-slate-900/75 backdrop-blur-md text-white text-[11px] font-medium px-2.5 py-1 rounded-lg">
+                            ${product.category}
+                        </span>
+                    </div>
+
+                    <!-- Mahsulot ma'lumotlari -->
+                    <div class="p-5 flex-1 flex flex-col justify-between">
+                        <div>
+                            <h3 onclick="openQuickView(${product.id})" class="text-base font-bold text-slate-900 hover:text-blue-600 transition-colors mb-1 cursor-pointer">
+                                ${product.name}
+                            </h3>
+                            <p class="text-xs text-slate-500 mb-4 line-clamp-1">
+                                ${product.specs}
+                            </p>
+                        </div>
+
+                        <div class="pt-3 border-t border-slate-100">
+                            <div class="text-xs text-slate-400 mb-0.5">Narxi:</div>
+                            <div class="text-lg font-extrabold text-slate-900 mb-3">
+                                ${formatPrice(product.price)}
+                            </div>
+                            <button onclick="addToCart(${product.id})" 
+                                class="w-full py-2.5 px-4 bg-slate-100 hover:bg-blue-600 text-slate-800 hover:text-white font-semibold rounded-xl text-sm transition-all flex items-center justify-center gap-2 active:scale-95">
+                                <i class="fa-solid fa-cart-plus"></i>
+                                <span>Savatga qo'shish</span>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        // Mahsulotni batafsil ko'rish oynasini ochish (Quick View)
+        function openQuickView(productId) {
+            const product = products.find(p => p.id === productId);
+            if (!product) return;
+
+            const modal = document.getElementById('quick-view-modal');
+            const content = document.getElementById('quick-view-content');
+
+            const specsList = (product.fullSpecs || [product.specs]).map(spec => `
+                <li class="flex items-start gap-2.5 text-sm text-slate-600">
+                    <i class="fa-solid fa-circle-check text-blue-600 mt-1 text-xs shrink-0"></i>
+                    <span>${spec}</span>
+                </li>
+            `).join('');
+
+            content.innerHTML = `
+                <button onclick="closeQuickView()" class="absolute top-4 right-4 z-20 w-9 h-9 rounded-xl bg-white/90 hover:bg-slate-100 text-slate-700 flex items-center justify-center shadow-md transition-colors">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+                <div class="grid grid-cols-1 md:grid-cols-2">
+                    <div class="relative h-64 md:h-auto bg-gradient-to-br ${product.gradient} flex items-center justify-center overflow-hidden">
+                        <img src="${product.image}" alt="${product.name}"
+                            onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';"
+                            class="w-full h-full object-cover">
+                        <div class="hidden w-full h-full items-center justify-center text-white/80 text-6xl">
+                            <i class="fa-solid ${product.icon}"></i>
+                        </div>
+                        ${product.badge ? `
+                            <span class="absolute top-4 left-4 ${product.badgeColor} text-white text-xs font-bold px-3 py-1 rounded-lg shadow-md">
+                                ${product.badge}
+                            </span>
+                        ` : ''}
+                    </div>
+                    <div class="p-6 sm:p-8 flex flex-col justify-between">
+                        <div>
+                            <span class="inline-block text-xs font-semibold text-blue-600 bg-blue-50 px-2.5 py-1 rounded-lg mb-2">
+                                ${product.category}
+                            </span>
+                            <h2 class="text-2xl font-extrabold text-slate-900 mb-2">${product.name}</h2>
+                            <div class="text-2xl font-extrabold text-blue-600 mb-5">${formatPrice(product.price)}</div>
+                            
+                            <h4 class="text-xs font-bold uppercase tracking-wider text-slate-400 mb-3">Asosiy xususiyatlari:</h4>
+                            <ul class="space-y-2.5 mb-6">
+                                ${specsList}
+                            </ul>
+                        </div>
+                        <button onclick="addToCart(${product.id}); closeQuickView();" 
+                            class="w-full py-3.5 px-5 bg-blue-600 hover:bg-blue-700 text-white font-bold rounded-xl text-sm shadow-lg shadow-blue-600/30 transition-all flex items-center justify-center gap-2 active:scale-95">
+                            <i class="fa-solid fa-cart-plus"></i>
+                            <span>Savatga qo'shish</span>
+                        </button>
+                    </div>
+                </div>
+            `;
+
+            modal.classList.remove('hidden');
+        }
+
+        function closeQuickView() {
+            document.getElementById('quick-view-modal').classList.add('hidden');
+        }
+
+        // Kategoriya bo'yicha filtrlash
+        function filterCategory(category) {
+            currentCategory = category;
+            
+            // Tugmalar stilini yangilash
+            document.querySelectorAll('.cat-btn').forEach(btn => {
+                if (btn.dataset.cat === category) {
+                    btn.className = "cat-btn active px-5 py-2.5 rounded-xl text-sm font-semibold transition-all bg-blue-600 text-white shadow-md shadow-blue-600/20 shrink-0";
+                } else {
+                    btn.className = "cat-btn px-5 py-2.5 rounded-xl text-sm font-semibold transition-all bg-white text-slate-600 hover:bg-slate-100 border border-slate-200 shrink-0";
+                }
+            });
+
+            document.getElementById('section-title').textContent = category === 'Barchasi' ? 'Barcha mahsulotlar' : category;
+            applyFilters();
+        }
+
+        // Barcha filtrlarni va qidiruvni qo'llash
+        function applyFilters() {
+            const sortValue = document.getElementById('sort-select').value;
+            
+            let filtered = products.filter(p => {
+                const matchesCategory = currentCategory === 'Barchasi' || p.category === currentCategory;
+                const matchesSearch = p.name.toLowerCase().includes(searchQuery.toLowerCase()) || 
+                                      p.specs.toLowerCase().includes(searchQuery.toLowerCase());
+                return matchesCategory && matchesSearch;
+            });
+
+            if (sortValue === 'price-asc') {
+                filtered.sort((a, b) => a.price - b.price);
+            } else if (sortValue === 'price-desc') {
+                filtered.sort((a, b) => b.price - a.price);
+            }
+
+            renderProducts(filtered);
+        }
+
+        // Filtrlarni asl holiga qaytarish
+        function resetFilters() {
+            searchQuery = '';
+            document.getElementById('search-input').value = '';
+            document.getElementById('mobile-search-input').value = '';
+            document.getElementById('sort-select').value = 'default';
+            filterCategory('Barchasi');
+        }
+
+        // Qidiruv inputlari uchun tinglovchilar
+        document.getElementById('search-input').addEventListener('input', (e) => {
+            searchQuery = e.target.value;
+            document.getElementById('mobile-search-input').value = searchQuery;
+            applyFilters();
+        });
+
+        document.getElementById('mobile-search-input').addEventListener('input', (e) => {
+            searchQuery = e.target.value;
+            document.getElementById('search-input').value = searchQuery;
+            applyFilters();
+        });
+
+        // Savatga qo'shish funksiyasi
+        function addToCart(productId) {
+            const product = products.find(p => p.id === productId);
+            if (!product) return;
+
+            const existingItem = cart.find(item => item.id === productId);
+            if (existingItem) {
+                existingItem.quantity += 1;
+            } else {
+                cart.push({ ...product, quantity: 1 });
+            }
+
+            saveAndUpdateCart();
+            showToast(`"${product.name}" savatga qo'shildi!`);
+        }
+
+        // Miqdorni o'zgartirish (+ / -)
+        function updateQuantity(productId, change) {
+            const item = cart.find(i => i.id === productId);
+            if (!item) return;
+
+            item.quantity += change;
+            if (item.quantity <= 0) {
+                removeFromCart(productId);
+            } else {
+                saveAndUpdateCart();
+            }
+        }
+
+        // Savatdan o'chirish
+        function removeFromCart(productId) {
+            cart = cart.filter(item => item.id !== productId);
+            saveAndUpdateCart();
+        }
+
+        // Savatni saqlash va UI ni yangilash
+        function saveAndUpdateCart() {
+            localStorage.setItem('techstore_cart', JSON.stringify(cart));
+            renderCart();
+        }
+
+        // Savat ichini chizish
+        function renderCart() {
+            const container = document.getElementById('cart-items-container');
+            const badge = document.getElementById('cart-badge');
+            const totalEl = document.getElementById('cart-total');
+            const footer = document.getElementById('cart-footer');
+
+            const totalItems = cart.reduce((sum, item) => sum + item.quantity, 0);
+            const totalPrice = cart.reduce((sum, item) => sum + (item.price * item.quantity), 0);
+
+            badge.textContent = totalItems;
+            totalEl.textContent = formatPrice(totalPrice);
+
+            if (cart.length === 0) {
+                footer.classList.add('hidden');
+                container.innerHTML = `
+                    <div class="h-full flex flex-col items-center justify-center text-center py-12">
+                        <div class="w-16 h-16 rounded-full bg-slate-100 text-slate-400 flex items-center justify-center text-2xl mb-4">
+                            <i class="fa-solid fa-basket-shopping"></i>
+                        </div>
+                        <h3 class="text-base font-bold text-slate-800 mb-1">Savatingiz hozircha bo'sh</h3>
+                        <p class="text-xs text-slate-500 max-w-xs">Yoqtirgan smartfon yoki noutbukingizni tanlab, savatga qo'shing.</p>
+                    </div>
+                `;
+                return;
+            }
+
+            footer.classList.remove('hidden');
+            container.innerHTML = cart.map(item => `
+                <div class="flex items-center gap-3.5 bg-slate-50 p-3.5 rounded-2xl border border-slate-200/70">
+                    <div class="w-16 h-16 rounded-xl bg-gradient-to-br ${item.gradient} text-white flex items-center justify-center shrink-0 overflow-hidden relative">
+                        <img src="${item.image}" alt="${item.name}" 
+                            onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';"
+                            class="w-full h-full object-cover">
+                        <div class="hidden w-full h-full items-center justify-center text-xl">
+                            <i class="fa-solid ${item.icon}"></i>
+                        </div>
+                    </div>
+                    <div class="flex-1 min-w-0">
+                        <h4 class="text-sm font-bold text-slate-900 truncate">${item.name}</h4>
+                        <p class="text-xs font-semibold text-blue-600 mt-0.5">${formatPrice(item.price)}</p>
+                        
+                        <div class="flex items-center gap-2 mt-2">
+                            <button onclick="updateQuantity(${item.id}, -1)" class="w-7 h-7 rounded-lg bg-white border border-slate-200 hover:bg-slate-100 text-slate-700 flex items-center justify-center text-xs font-bold">
+                                <i class="fa-solid fa-minus"></i>
+                            </button>
+                            <span class="text-xs font-bold w-6 text-center">${item.quantity}</span>
+                            <button onclick="updateQuantity(${item.id}, 1)" class="w-7 h-7 rounded-lg bg-white border border-slate-200 hover:bg-slate-100 text-slate-700 flex items-center justify-center text-xs font-bold">
+                                <i class="fa-solid fa-plus"></i>
+                            </button>
+                        </div>
+                    </div>
+                    <button onclick="removeFromCart(${item.id})" title="O'chirish" class="text-slate-400 hover:text-rose-500 p-2 transition-colors">
+                        <i class="fa-solid fa-trash-can text-sm"></i>
+                    </button>
+                </div>
+            `).join('');
+        }
+
+        // Savat modalini ochish/yopish
+        function toggleCart() {
+            const modal = document.getElementById('cart-modal');
+            modal.classList.toggle('hidden');
+        }
+
+        // Buyurtmani yuborish
+        function submitOrder(e) {
+            e.preventDefault();
+            const name = document.getElementById('customer-name').value.trim();
+            const phone = document.getElementById('customer-phone').value.trim();
+            
+            if (!name || !phone) return;
+
+            document.getElementById('cart-items-container').classList.add('hidden');
+            document.getElementById('cart-footer').classList.add('hidden');
+            
+            const successScreen = document.getElementById('order-success');
+            const detailsText = document.getElementById('order-details-text');
+            detailsText.innerHTML = `Hurmatli <b>${name}</b>, buyurtmangiz muvaffaqiyatli rasmiylashtirildi! Tez orada <b>${phone}</b> raqamiga qo'ng'iroq qilamiz.`;
+            
+            successScreen.classList.remove('hidden');
+
+            // Savatni tozalash
+            cart = [];
+            saveAndUpdateCart();
+            document.getElementById('checkout-form').reset();
+        }
+
+        // Tasdiqlash oynasini yopish
+        function closeOrderSuccess() {
+            document.getElementById('order-success').classList.add('hidden');
+            document.getElementById('cart-items-container').classList.remove('hidden');
+            renderCart();
+            toggleCart();
+        }
+
+        // Bildirishnoma (Toast) ko'rsatish
+        let toastTimeout;
+        function showToast(message) {
+            const toast = document.getElementById('toast');
+            document.getElementById('toast-message').textContent = message;
+            
+            toast.classList.remove('translate-y-20', 'opacity-0');
+            
+            clearTimeout(toastTimeout);
+            toastTimeout = setTimeout(() => {
+                toast.classList.add('translate-y-20', 'opacity-0');
+            }, 2500);
+        }
+
+        // Sahifa yuklanganda ishga tushirish
+        window.onload = function() {
+            renderProducts(products);
+            renderCart();
+        };
+    </script>
+</body>
+</html>
